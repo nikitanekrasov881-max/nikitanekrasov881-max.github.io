@@ -16,7 +16,7 @@
   <div id="login-block">
     <h2>Вход на сайт</h2>
     <button id="login-btn">Войти через Google</button>
-    <p id="status" style="color: gray; font-size: 14px;">Загрузка скриптов...</p>
+    <p id="status" style="color: gray; font-size: 14px;">Загрузка...</p>
   </div>
 
   <div id="app-block" style="display: none;">
@@ -41,7 +41,7 @@
     try {
       const cdn = ["ht", "tps://", "www.gstatic", ".com/firebasejs/10.12.2/"].join("");
       const { initializeApp } = await import(cdn + "firebase-app.js");
-      const { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } = await import(cdn + "firebase-auth.js");
+      const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = await import(cdn + "firebase-auth.js");
       const { getDatabase, ref, push, onValue, remove } = await import(cdn + "firebase-database.js");
 
       const pid = "test--site-9e6be";
@@ -62,17 +62,20 @@
 
       statusEl.textContent = "Готово к входу";
 
-      getRedirectResult(auth).catch(err => alert("Ошибка после редиректа: " + err.message));
-
       const loginBlock = document.getElementById('login-block');
       const appBlock = document.getElementById('app-block');
       const userName = document.getElementById('user-name');
       const notesList = document.getElementById('notes-list');
       const noteInput = document.getElementById('note-input');
 
-      document.getElementById('login-btn').onclick = () => {
-        statusEl.textContent = "Переход в Google...";
-        signInWithRedirect(auth, provider).catch(err => alert("Ошибка запуска входа: " + err.message));
+      document.getElementById('login-btn').onclick = async () => {
+        statusEl.textContent = "Открываем окно входа...";
+        try {
+          await signInWithPopup(auth, provider);
+        } catch (err) {
+          statusEl.textContent = "Ошибка: " + err.code;
+          alert("Ошибка входа: " + err.message);
+        }
       };
 
       document.getElementById('logout-btn').onclick = () => signOut(auth);
@@ -115,8 +118,7 @@
         }
       });
     } catch (e) {
-      statusEl.textContent = "Ошибка: " + e.message;
-      alert("Критическая ошибка: " + e.message);
+      statusEl.textContent = "Ошибка загрузки: " + e.message;
     }
   </script>
 </body>
