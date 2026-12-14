@@ -6,8 +6,8 @@
   <title>Мой сайт на Firebase</title>
   <style>
     body { font-family: sans-serif; max-width: 500px; margin: 30px auto; padding: 0 15px; }
-    button { padding: 8px 14px; cursor: pointer; margin: 5px 0; }
-    input { padding: 8px; width: 65%; }
+    button { padding: 10px 16px; cursor: pointer; margin: 5px 0; font-size: 16px; }
+    input { padding: 10px; width: 65%; font-size: 16px; }
     li { margin: 8px 0; }
   </style>
 </head>
@@ -16,6 +16,7 @@
   <div id="login-block">
     <h2>Вход на сайт</h2>
     <button id="login-btn">Войти через Google</button>
+    <p id="status" style="color: gray; font-size: 14px;">Загрузка скриптов...</p>
   </div>
 
   <div id="app-block" style="display: none;">
@@ -36,76 +37,87 @@
   </div>
 
   <script type="module">
-    const cdn = ["ht", "tps://", "www.gstatic", ".com/firebasejs/10.12.2/"].join("");
-    const { initializeApp } = await import(cdn + "firebase-app.js");
-    const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = await import(cdn + "firebase-auth.js");
-    const { getDatabase, ref, push, onValue, remove } = await import(cdn + "firebase-database.js");
+    const statusEl = document.getElementById('status');
+    try {
+      const cdn = ["ht", "tps://", "www.gstatic", ".com/firebasejs/10.12.2/"].join("");
+      const { initializeApp } = await import(cdn + "firebase-app.js");
+      const { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } = await import(cdn + "firebase-auth.js");
+      const { getDatabase, ref, push, onValue, remove } = await import(cdn + "firebase-database.js");
 
-    const pid = "test--site-9e6be";
-    const firebaseConfig = {
-      apiKey: "AIzaSyDYyZatzMHLDnzwEWU9RjfyNmkpZSN0frY",
-      authDomain: [pid, ".firebaseapp", ".com"].join(""),
-      databaseURL: ["ht", "tps://", pid, "-default-rtdb.firebaseio", ".com"].join(""),
-      projectId: pid,
-      storageBucket: [pid, ".firebasestorage", ".app"].join(""),
-      messagingSenderId: "1048813955208",
-      appId: "1:1048813955208:web:29362befb444b76226973d"
-    };
+      const pid = "test--site-9e6be";
+      const firebaseConfig = {
+        apiKey: "AIzaSyDYyZatzMHLDnzwEWU9RjfyNmkpZSN0frY",
+        authDomain: [pid, ".firebaseapp", ".com"].join(""),
+        databaseURL: ["ht", "tps://", pid, "-default-rtdb.firebaseio", ".com"].join(""),
+        projectId: pid,
+        storageBucket: [pid, ".firebasestorage", ".app"].join(""),
+        messagingSenderId: "1048813955208",
+        appId: "1:1048813955208:web:29362befb444b76226973d"
+      };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
-    const provider = new GoogleAuthProvider();
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getDatabase(app);
+      const provider = new GoogleAuthProvider();
 
-    const loginBlock = document.getElementById('login-block');
-    const appBlock = document.getElementById('app-block');
-    const userName = document.getElementById('user-name');
-    const notesList = document.getElementById('notes-list');
-    const noteInput = document.getElementById('note-input');
+      statusEl.textContent = "Готово к входу";
 
-    document.getElementById('login-btn').onclick = () => {
-      signInWithPopup(auth, provider).catch(err => alert("Ошибка входа: " + err.message));
-    };
+      getRedirectResult(auth).catch(err => alert("Ошибка после редиректа: " + err.message));
 
-    document.getElementById('logout-btn').onclick = () => signOut(auth);
+      const loginBlock = document.getElementById('login-block');
+      const appBlock = document.getElementById('app-block');
+      const userName = document.getElementById('user-name');
+      const notesList = document.getElementById('notes-list');
+      const noteInput = document.getElementById('note-input');
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        loginBlock.style.display = 'none';
-        appBlock.style.display = 'block';
-        userName.textContent = user.displayName || user.email;
-      } else {
-        loginBlock.style.display = 'block';
-        appBlock.style.display = 'none';
-      }
-    });
+      document.getElementById('login-btn').onclick = () => {
+        statusEl.textContent = "Переход в Google...";
+        signInWithRedirect(auth, provider).catch(err => alert("Ошибка запуска входа: " + err.message));
+      };
 
-    const notesRef = ref(db, 'notes');
-    document.getElementById('add-btn').onclick = () => {
-      const text = noteInput.value.trim();
-      if (!text) return;
-      const author = auth.currentUser?.displayName || "Пользователь";
-      push(notesRef, { text: text, author: author });
-      noteInput.value = '';
-    };
+      document.getElementById('logout-btn').onclick = () => signOut(auth);
 
-    onValue(notesRef, (snapshot) => {
-      notesList.innerHTML = '';
-      const data = snapshot.val();
-      if (data) {
-        Object.entries(data).forEach(([key, item]) => {
-          const li = document.createElement('li');
-          li.textContent = `${item.text} (добавил: ${item.author}) `;
-          
-          const delBtn = document.createElement('button');
-          delBtn.textContent = 'Удалить';
-          delBtn.onclick = () => remove(ref(db, 'notes/' + key));
-          
-          li.appendChild(delBtn);
-          notesList.appendChild(li);
-        });
-      }
-    });
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          loginBlock.style.display = 'none';
+          appBlock.style.display = 'block';
+          userName.textContent = user.displayName || user.email;
+        } else {
+          loginBlock.style.display = 'block';
+          appBlock.style.display = 'none';
+        }
+      });
+
+      const notesRef = ref(db, 'notes');
+      document.getElementById('add-btn').onclick = () => {
+        const text = noteInput.value.trim();
+        if (!text) return;
+        const author = auth.currentUser?.displayName || "Пользователь";
+        push(notesRef, { text: text, author: author }).catch(err => alert("Ошибка записи в БД: " + err.message));
+        noteInput.value = '';
+      };
+
+      onValue(notesRef, (snapshot) => {
+        notesList.innerHTML = '';
+        const data = snapshot.val();
+        if (data) {
+          Object.entries(data).forEach(([key, item]) => {
+            const li = document.createElement('li');
+            li.textContent = `${item.text} (добавил: ${item.author}) `;
+            
+            const delBtn = document.createElement('button');
+            delBtn.textContent = 'Удалить';
+            delBtn.onclick = () => remove(ref(db, 'notes/' + key));
+            
+            li.appendChild(delBtn);
+            notesList.appendChild(li);
+          });
+        }
+      });
+    } catch (e) {
+      statusEl.textContent = "Ошибка: " + e.message;
+      alert("Критическая ошибка: " + e.message);
+    }
   </script>
 </body>
 </html>
