@@ -13,13 +13,11 @@
 </head>
 <body>
 
-  <!-- Экран до входа -->
   <div id="login-block">
     <h2>Вход на сайт</h2>
     <button id="login-btn">Войти через Google</button>
   </div>
 
-  <!-- Экран после входа -->
   <div id="app-block" style="display: none;">
     <div style="display: flex; justify-content: space-between; align-items: center;">
       <h3>Привет, <span id="user-name"></span>!</h3>
@@ -37,7 +35,6 @@
     <ul id="notes-list"></ul>
   </div>
 
-  <!-- Подключаем Firebase -->
   <script type="module">
     import { initializeApp } from "https://gstatic.com";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://gstatic.com";
@@ -64,15 +61,12 @@
     const notesList = document.getElementById('notes-list');
     const noteInput = document.getElementById('note-input');
 
-    // Кнопка Войти
     document.getElementById('login-btn').onclick = () => {
       signInWithPopup(auth, provider).catch(err => alert("Ошибка входа: " + err.message));
     };
 
-    // Кнопка Выйти
     document.getElementById('logout-btn').onclick = () => signOut(auth);
 
-    // Следим за статусом входа
     onAuthStateChanged(auth, (user) => {
       if (user) {
         loginBlock.style.display = 'none';
@@ -84,7 +78,6 @@
       }
     });
 
-    // Добавление записи в БД
     const notesRef = ref(db, 'notes');
     document.getElementById('add-btn').onclick = () => {
       const text = noteInput.value.trim();
@@ -94,7 +87,6 @@
       noteInput.value = '';
     };
 
-    // Чтение и удаление записей из БД в реальном времени
     onValue(notesRef, (snapshot) => {
       notesList.innerHTML = '';
       const data = snapshot.val();
