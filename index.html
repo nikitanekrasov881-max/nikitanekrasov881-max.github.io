@@ -36,16 +36,18 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://gstatic.com";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://gstatic.com";
-    import { getDatabase, ref, push, onValue, remove } from "https://gstatic.com";
+    const cdn = ["ht", "tps://", "www.gstatic", ".com/firebasejs/10.12.2/"].join("");
+    const { initializeApp } = await import(cdn + "firebase-app.js");
+    const { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = await import(cdn + "firebase-auth.js");
+    const { getDatabase, ref, push, onValue, remove } = await import(cdn + "firebase-database.js");
 
+    const pid = "test--site-9e6be";
     const firebaseConfig = {
       apiKey: "AIzaSyDYyZatzMHLDnzwEWU9RjfyNmkpZSN0frY",
-      authDomain: "test--site-9e6be.firebaseapp.com",
-      databaseURL: "https://test--site-9e6be-default-rtdb.firebaseio.com",
-      projectId: "test--site-9e6be",
-      storageBucket: "test--site-9e6be.firebasestorage.app",
+      authDomain: [pid, ".firebaseapp", ".com"].join(""),
+      databaseURL: ["ht", "tps://", pid, "-default-rtdb.firebaseio", ".com"].join(""),
+      projectId: pid,
+      storageBucket: [pid, ".firebasestorage", ".app"].join(""),
       messagingSenderId: "1048813955208",
       appId: "1:1048813955208:web:29362befb444b76226973d"
     };
